@@ -1,0 +1,38 @@
+name: Build unsigned iOS app
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Select Xcode 16
+        run: |
+          set -eu
+          xcode=$(find /Applications -maxdepth 1 -name 'Xcode_16*.app' | sort -V | tail -1)
+          test -d "$xcode/Contents/Developer"
+          echo "DEVELOPER_DIR=$xcode/Contents/Developer" >> "$GITHUB_ENV"
+      - name: Generate project
+        run: |
+          command -v xcodegen || brew install xcodegen
+          xcodegen generate
+      - name: Compile for device and verify package
+        run: |
+          set -eu
+          xcodebuild -scheme BlankIOS -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+          mkdir -p out/Payload
+          cp -R build/Build/Products/Release-iphoneos/BlankIOS.app out/Payload/
+          cd out
+          test -x Payload/BlankIOS.app/BlankIOS
+          test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' Payload/BlankIOS.app/Info.plist)" = com.Dnevnik.MobileGradebook
+          zip -qr BlankIOS-unsigned.ipa Payload
+          unzip -tq BlankIOS-unsigned.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: BlankIOS-unsigned
+          path: out/BlankIOS-unsigned.ipa
+          if-no-files-found: error

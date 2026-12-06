@@ -1,0 +1,8 @@
+*
+!/.gitignore
+!/App/
+!/App/BlankApp.swift
+!/project.yml
+!/.github/
+!/.github/workflows/
+!/.github/workflows/ci.yml

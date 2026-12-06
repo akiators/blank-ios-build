@@ -1,0 +1,24 @@
+name: BlankIOS
+options:
+  deploymentTarget:
+    iOS: '16.0'
+targets:
+  BlankIOS:
+    type: application
+    platform: iOS
+    sources: [App]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.Dnevnik.MobileGradebook
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
+        CURRENT_PROJECT_VERSION: 1
+        MARKETING_VERSION: '1.0'
+        SWIFT_VERSION: '6.0'
+        TARGETED_DEVICE_FAMILY: '1,2'
+schemes:
+  BlankIOS:
+    build:
+      targets:
+        BlankIOS: all
